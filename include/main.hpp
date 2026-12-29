@@ -1,0 +1,115 @@
+#pragma once
+#include <bits/stdc++.h>
+#include "./errhandler.hpp"
+
+using Byte = uint8_t;
+using Word = uint16_t;
+
+class vram {
+public:
+    std::array<Byte, 65536> memory{};
+    Byte read(Word addr) { return memory[addr]; }
+    void write(Word addr, Byte val) { memory[addr] = val; }
+};
+
+class vcpu {
+private:
+    Byte registers[255] = {};
+    std::array<Byte, 65536> cache{};
+
+    Word PC = 0;
+    Word IR = 0;
+    vram* ram = nullptr;
+    bool running = true;
+public:
+    enum opc : Byte {
+        ABT = 0x00, CRD = 0x06,
+        SRD = 0x01, OUT = 0x07,
+        ADD = 0x02, NEX = 0x08,
+        SUB = 0x03,
+        MUL = 0x04,
+        DIV = 0x05,
+    };
+    void linkvram(vram* mem) {ram = mem;}
+    void unlinkvram() {ram = nullptr;}
+    void load(std::vector<Byte>& program, Word addr = 0) {
+        if (ram != nullptr) err::logic("Cache memory overlap with vRAM"); std::exit(1);
+        for (size_t i = 0; i < program.size(); i++) { cache[static_cast<size_t>(addr) + i] = program[i]; }
+        PC = addr;
+    }
+    Byte take() {
+        if (ram != nullptr) return ram->read(PC++);
+        return cache[PC++];
+    }
+    void interpret() {
+        IR = take();
+        switch (IR) {
+            case ABT: {
+                running = false;
+                break;
+            }
+            case SRD: {
+                Byte dest = take();
+                Byte input = take();
+                registers[dest] = input;
+                break;
+            }
+            case ADD: {
+                Byte r1 = take();
+                Byte r2 = take();
+                registers[r1] += registers[r2];
+                break;
+            }
+            case SUB: {
+                Byte r1 = take();
+                Byte r2 = take();
+                registers[r1] -= registers[r2];
+                break;
+            }
+            case MUL: {
+                Byte r1 = take();
+                Byte r2 = take();
+                registers[r1] *= registers[r2];
+                break;
+            }
+            case DIV: {
+                Byte r1 = take();
+                Byte r2 = take();
+                if (registers[r2] == 0x00) {
+                    err::arithmetic("Division by 0x00 - located at OPCODE " + std::to_string(unsigned(IR -= 2)));
+                    IR += 2;
+                    running = false;
+                } else { registers[r1] /= registers[r2]; }
+                break;
+            }
+            case CRD: {
+                Byte src = take();
+                Byte dest = take();
+                registers[dest] = registers[src];
+                break;
+            }
+            case OUT: {
+                Byte txt = take();
+                std::cout << registers[txt] << std::endl;
+                break;
+            }
+            case NEX: {
+                // pointer object demo testing to fill-in the empty
+                int* a = new int(10);
+                delete a;
+                a = nullptr;
+                break;
+            }
+            default: {
+                err::general("Unknown instruction in address " + std::to_string(unsigned(IR)));
+                running = false;
+                break;
+            }
+        }
+    }
+    void run() {
+        while (running) {
+            interpret();
+        }
+    }
+};
