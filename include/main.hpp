@@ -1,5 +1,8 @@
 #pragma once
-#include <bits/stdc++.h>
+#include <array>
+#include <iostream>
+#include <vector>
+#include <cstdint>
 #include "./errhandler.hpp"
 
 using Byte = uint8_t;
@@ -14,29 +17,40 @@ public:
 
 class vcpu {
 private:
-    Byte registers[255] = {};
+    Byte registers[256] = {};
     std::array<Byte, 65536> cache{};
 
     Word PC = 0;
     Word IR = 0;
     vram* ram = nullptr;
     bool running = true;
+
+    struct flags {
+        bool ramlinked = false;
+        bool zero = false;
+        char compresult;
+    };
+    flags cpuflag;
 public:
     enum opc : Byte {
         ABT = 0x00, CRD = 0x06,
         SRD = 0x01, OUT = 0x07,
         ADD = 0x02, NEX = 0x08,
-        SUB = 0x03,
-        MUL = 0x04,
+        SUB = 0x03, INC = 0x09,
+        MUL = 0x04, DEC = 0x0A,
         DIV = 0x05,
     };
-    void linkvram(vram* mem) {ram = mem;}
+    void linkvram(vram* mem) {ram = mem; cpuflag.ramlinked = true; }
     void unlinkvram() {ram = nullptr;}
     void load(std::vector<Byte>& program, Word addr = 0) {
-        if (ram != nullptr) err::logic("Cache memory overlap with vRAM"); std::exit(1);
+        if (ram != nullptr) {
+            err::logic("Cache memory overlap with vRAM");
+            std::exit(1);
+        }
         for (size_t i = 0; i < program.size(); i++) { cache[static_cast<size_t>(addr) + i] = program[i]; }
         PC = addr;
     }
+    bool vramlinked() {return cpuflag.ramlinked;}
     Byte take() {
         if (ram != nullptr) return ram->read(PC++);
         return cache[PC++];
@@ -90,7 +104,7 @@ public:
             }
             case OUT: {
                 Byte txt = take();
-                std::cout << registers[txt] << std::endl;
+                std::cout << static_cast<unsigned>(registers[txt]) << std::endl;
                 break;
             }
             case NEX: {
