@@ -3,8 +3,12 @@
 
 int main() {
     std::vector<uint8_t> program;
+    std::string input;
 
     while (true) {
+        std::cout << "<cpuEMU> ";
+        std::cin >> input;
+        std::cout << "hi" << std::endl;
         break;
     }
 
