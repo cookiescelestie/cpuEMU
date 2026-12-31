@@ -20,7 +20,7 @@ int main() {
     println("6. Exit");
 
     while (true) {
-        cin("cpuEMU", input);
+        cin("cpuEMU > ", input);
         parsed = split(input);
 
         if (parsed[0] == "1") {
