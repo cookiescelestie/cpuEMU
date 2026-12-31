@@ -28,7 +28,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 | Host | Supported Versions |
 |---|---|
-| Windows AMD64 | v1-b1 |
+| Windows AMD64 | v1e |
 | Linux AMD64 | none |
 | macOS ARM64 | none |
 | Linux ARM64 | none |

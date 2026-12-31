@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include <cstdint>
+#include <iomanip>
 #include "./errhandler.hpp"
 
 using Byte = uint8_t;
@@ -41,7 +42,7 @@ public:
         DIV = 0x05,
     };
     void linkvram(vram* mem) {ram = mem; cpuflag.ramlinked = true; }
-    void unlinkvram() {ram = nullptr;}
+    void unlinkvram() {ram = nullptr; cpuflag.ramlinked = false;}
     void load(std::vector<Byte>& program, Word addr = 0) {
         if (ram != nullptr) {
             err::logic("Cache memory overlap with vRAM");
@@ -54,6 +55,14 @@ public:
     Byte take() {
         if (ram != nullptr) return ram->read(PC++);
         return cache[PC++];
+    }
+    void clear() {
+        PC = 0;
+        IR = 0;
+        running = true;
+        for (auto& reg : registers) { reg = 0; }
+        if (ram == nullptr) {cache.fill(0);}
+        if (ram != nullptr) { ram->memory.fill(0); }
     }
     void interpret() {
         IR = take();
@@ -104,7 +113,14 @@ public:
             }
             case OUT: {
                 Byte txt = take();
-                std::cout << static_cast<unsigned>(registers[txt]) << std::endl;
+                std::cout
+                << "0x"
+                << std::uppercase
+                << std::hex
+                << std::setw(2)
+                << std::setfill('0')
+                << static_cast<unsigned>(registers[txt])
+                << std::dec << std::endl;
                 break;
             }
             case NEX: {
@@ -125,5 +141,7 @@ public:
         while (running) {
             interpret();
         }
+        running = true;
+        PC = 0;
     }
 };

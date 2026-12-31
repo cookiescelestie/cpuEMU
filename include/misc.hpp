@@ -10,15 +10,9 @@
 void clear() { system("cls"); }
 
 template <typename T>
-void cin(const std::string& prompt, T& var) {
-    std::cout << prompt;
-    std::cin >> var;
-}
-
-template <typename T>
-void cins(const std::string& prompt, T& var) {
+inline void cin(const std::string& prompt, T& var) {
     std::cout << prompt << std::flush;
-    std::cin >> var;
+    std::getline(std::cin, var);
 }
 
 std::vector<std::string> split(const std::string& str, char delimit = ' ') {
@@ -26,7 +20,7 @@ std::vector<std::string> split(const std::string& str, char delimit = ' ') {
     std::vector<std::string> result;
     std::string part;
 
-    while (std::getline(ss, part, delimit)) result.push_back(part);
+    while (std::getline(ss, part, delimit)) { result.push_back(part); }
     return result;
 }
 
