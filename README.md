@@ -2,7 +2,7 @@
 ## About
 My first repository project starting with a little bit complex
 ## Copyright
-Copyright (C) 2026/2027 cookiescelestie
+Copyright (C) 2027 cookiescelestie
 
 THIS IS FREE SOFTWARE: You can redistribute it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3.0 of the license, or (at your option) any later version.
 
