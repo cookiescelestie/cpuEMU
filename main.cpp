@@ -1,5 +1,5 @@
-#include "../include/main.hpp"
-#include "../include/misc.hpp"
+#include "include/main.hpp"
+#include "include/misc.hpp"
 
 int main() {
     std::vector<Byte> program;
@@ -13,12 +13,11 @@ int main() {
 
     clear();
     println("1. Insert CPU program");
-    println("2. Make virtual RAM");
-    println("3. CPU operation codes info");
-    println("4. Run");
-    println("5. Link virtual RAM");
-    println("6. Unlink virtual RAM");
-    println("7. Exit");
+    println("2. CPU operation codes info");
+    println("3. Run");
+    println("4. Link virtual RAM");
+    println("5. Unlink virtual RAM (Program in CPU cache will be lost)");
+    println("6. Exit");
 
     while (true) {
         cin("cpuEMU", input);
@@ -36,14 +35,13 @@ int main() {
                 if (cpu.vramlinked()) for (Word i = 0; i < temp_store.size(); i++) { ram.write(i, temp_store[i]); }
                 if (not cpu.vramlinked()) {
                     for (Word i = 0; i < temp_store.size(); i++) { program.push_back(temp_store[i]); }
-                    cpu.load(program);
                 }
             }
-        } else if (parsed[0] == "7") {
+        } else if (parsed[0] == "6") {
             clear();
             break;
-        } else if (parsed[0] == "3") {
-            println("ABT 0x00 - Ends the CPU process: ABT");
+        } else if (parsed[0] == "2") {
+            println("ABT 0x00 - Ends the CPU process (MUST BE INCLUDED AT THE END OF PROGRAM): ABT");
             println("SRD 0x01 - Sets register data: SRD reg_destination a");
             println("ADD 0x02 - Adds together both registers and stores in the first arg: ADD dest src");
             println("SUB 0x03 - Subtracts together both registers and stores in the first arg: ADD dest src");
@@ -54,6 +52,15 @@ int main() {
             println("NEX 0x08 - Simply does no operation: NEX");
             println("INC 0x09 - Increments register data by 1: INC register");
             println("DEC 0x0A - Decrements register data by 1: INC register");
+        } else if (parsed[0] == "3") {
+            cpu.load(program);
+            cpu.run();
+        } else if (parsed[0] == "4") {
+            std::vector<Byte> clearing_program{0x00};
+            cpu.load(clearing_program);
+            cpu.linkvram(&ram);
+        } else if (parsed[0] == "5") {
+            cpu.unlinkvram();
         }
     }
 
