@@ -27,7 +27,7 @@ int main() {
             println("WARN: do not put commas and use hexadecimal format (e.g. 0x00) to insert opcodes and arguments");
             println("Insert 'exit' to save and get back");
             while (true) {
-                cin("", instruction_input);
+                cins("in> ", instruction_input);
                 if (instruction_input == "exit") break;
                 parsed_instruct = split(instruction_input);
                 temp_store = toBytes(parsed_instruct);
@@ -53,7 +53,7 @@ int main() {
             println("INC 0x09 - Increments register data by 1: INC register");
             println("DEC 0x0A - Decrements register data by 1: INC register");
         } else if (parsed[0] == "3") {
-            cpu.load(program);
+            if (not cpu.vramlinked()) { cpu.load(program); }
             cpu.run();
         } else if (parsed[0] == "4") {
             std::vector<Byte> clearing_program{0x00};
